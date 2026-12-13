@@ -3,7 +3,7 @@ import json
 from django.core.exceptions import ValidationError
 from django.http import JsonResponse
 
-from accounts.validators import validate_passwords, validate_user_email
+from accounts.validators import validate_passwords, validate_username
 
 
 def hello(request):
@@ -27,20 +27,20 @@ def hello(request):
             status=400
         )
 
-    email = data.get("email")
+    username = data.get("username")
     password = data.get("password")
     password_confirmation = data.get("password_confirmation")
 
     try:
-        validate_user_email(email)
+        validate_username(username)
         validate_passwords(password, password_confirmation)
     except ValidationError as error:
         return JsonResponse(
-        {"error": error.messages[0]},
-        status=400
-    )
+            {"error": error.messages[0]},
+            status=400
+        )
 
     return JsonResponse({
-    "message": "Validation successful",
-    "email": email
+        "message": "Validation successful",
+        "username": username
     })

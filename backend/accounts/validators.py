@@ -1,21 +1,19 @@
 from django.core.exceptions import ValidationError
-from django.core.validators import validate_email
 
 
-def validate_user_email(email):
-    if email is None:
-        raise ValidationError("Email is required")
+def validate_username(username):
+    if username is None or username == "":
+        raise ValidationError("Username is required")
 
-    if not isinstance(email, str):
-        raise ValidationError("Email must be a string")
+    if not isinstance(username, str):
+        raise ValidationError("Username must be a string")
 
-    if not email:
-        raise ValidationError("Email is required")
+    if any(char.isspace() for char in username):
+        raise ValidationError("Username must not contain whitespace")
 
-    try:
-        validate_email(email)
-    except ValidationError:
-        raise ValidationError("Invalid email") from None
+    if len(username) > 150:
+        raise ValidationError("Username must not exceed 150 characters")
+
 
 def validate_passwords(password, password_confirmation):
     if password is None or password_confirmation is None:
@@ -37,6 +35,7 @@ def validate_passwords(password, password_confirmation):
 
     if len(password) < 8 or len(password_confirmation) < 8:
         raise ValidationError("Password must be at least 8 characters long")
+
     if len(password) > 128 or len(password_confirmation) > 128:
         raise ValidationError("Password must not exceed 128 characters")
 

@@ -1,14 +1,16 @@
 
 import json
 
+from django.contrib.auth import get_user_model
 from django.test import TestCase
-
+        
+User = get_user_model()
 
 class HelloApiTests(TestCase):
     def test_invalid_json(self):
         response = self.client.post(
             "/api/hello/",
-            data='{"email": ',
+            data='{"username": ',
             content_type="application/json",
         )
 
@@ -21,7 +23,7 @@ class HelloApiTests(TestCase):
 
     def test_json_body_must_be_object(self):
         payload = [
-            "user@example.com",
+            "nima",
             "StrongPassword123",
         ]
 
@@ -39,7 +41,7 @@ class HelloApiTests(TestCase):
 
     def test_valid_request(self):
         payload = {
-            "email": "user@example.com",
+            "username": "nima",
             "password": "StrongPassword123",
             "password_confirmation": "StrongPassword123",
         }
@@ -56,11 +58,11 @@ class HelloApiTests(TestCase):
             "Validation successful",
         )
         self.assertEqual(
-            response.json()["email"],
-            "user@example.com",
+            response.json()["username"],
+            "nima",
         )
 
-    def test_missing_email(self):
+    def test_missing_username(self):
         payload = {
             "password": "StrongPassword123",
             "password_confirmation": "StrongPassword123",
@@ -75,13 +77,13 @@ class HelloApiTests(TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertEqual(
             response.json()["error"],
-            "Email is required",
+            "Username is required",
         )
 
 
-    def test_invalid_email(self):
+    def test_invalid_username(self):
         payload = {
-            "email": "not-an-email",
+            "username": "not valid",
             "password": "StrongPassword123",
             "password_confirmation": "StrongPassword123",
         }
@@ -95,12 +97,12 @@ class HelloApiTests(TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertEqual(
             response.json()["error"],
-            "Invalid email",
+            "Username must not contain whitespace",
         )
 
-    def test_email_must_be_string(self):
+    def test_username_must_be_string(self):
         payload = {
-            "email": 123,
+            "username": 123,
             "password": "StrongPassword123",
             "password_confirmation": "StrongPassword123",
         }
@@ -114,12 +116,12 @@ class HelloApiTests(TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertEqual(
             response.json()["error"],
-            "Email must be a string",
+            "Username must be a string",
         )
 
     def test_password_must_be_string(self):
         payload = {
-            "email": "user@example.com",
+            "username": "nima",
             "password": 123,
             "password_confirmation": "StrongPassword123",
         }
@@ -138,7 +140,7 @@ class HelloApiTests(TestCase):
 
     def test_password_confirmation_must_be_string(self):
         payload = {
-            "email": "user@example.com",
+            "username": "nima",
             "password": "StrongPassword123",
             "password_confirmation": 123,
         }
@@ -157,7 +159,7 @@ class HelloApiTests(TestCase):
 
     def test_passwords_do_not_match(self):
         payload = {
-            "email": "user@example.com",
+            "username": "nima",
             "password": "StrongPassword123",
             "password_confirmation": "DifferentPassword123",
         }
@@ -176,7 +178,7 @@ class HelloApiTests(TestCase):
 
     def test_password_is_required(self):
         payload = {
-            "email": "user@example.com",
+            "username": "nima",
             "password": "",
             "password_confirmation": "StrongPassword123",
         }
@@ -195,7 +197,7 @@ class HelloApiTests(TestCase):
 
     def test_password_confirmation_is_required(self):
         payload = {
-            "email": "user@example.com",
+            "username": "nima",
             "password": "StrongPassword123",
             "password_confirmation": "",
         }
@@ -214,7 +216,7 @@ class HelloApiTests(TestCase):
 
     def test_password_null_is_invalid(self):
         payload = {
-            "email": "user@example.com",
+            "username": "nima",
             "password": None,
             "password_confirmation": "StrongPassword123",
         }
@@ -233,7 +235,7 @@ class HelloApiTests(TestCase):
 
     def test_both_passwords_are_empty(self):
         payload = {
-            "email": "user@example.com",
+            "username": "nima",
             "password": "",
             "password_confirmation": "",
         }
@@ -288,7 +290,7 @@ class HelloApiTests(TestCase):
 
     def test_missing_password(self):
         payload = {
-            "email": "user@example.com",
+            "username": "nima",
             "password_confirmation": "StrongPassword123",
         }
 
@@ -306,7 +308,7 @@ class HelloApiTests(TestCase):
 
     def test_missing_password_confirmation(self):
         payload = {
-            "email": "user@example.com",
+            "username": "nima",
             "password": "StrongPassword123",
         }
 
@@ -323,7 +325,7 @@ class HelloApiTests(TestCase):
         )
     def test_password_with_whitespace_is_invalid(self):
         payload = {
-            "email": "user@example.com",
+            "username": "nima",
             "password": "Strong\tPassword123",
             "password_confirmation": "Strong\tPassword123",
         }
@@ -342,7 +344,7 @@ class HelloApiTests(TestCase):
 
     def test_password_with_newline_is_invalid(self):
         payload = {
-            "email": "user@example.com",
+            "username": "nima",
             "password": "Strong\nPassword123",
             "password_confirmation": "Strong\nPassword123",
         }
@@ -361,7 +363,7 @@ class HelloApiTests(TestCase):
 
     def test_password_with_7_characters_is_invalid(self):
         payload = {
-            "email": "user@example.com",
+            "username": "nima",
             "password": "Abc1234",
             "password_confirmation": "Abc1234",
         }
@@ -380,7 +382,7 @@ class HelloApiTests(TestCase):
 
     def test_password_with_8_characters_is_valid(self):
         payload = {
-            "email": "user@example.com",
+            "username": "nima",
             "password": "Abc12345",
             "password_confirmation": "Abc12345",
         }
@@ -401,7 +403,7 @@ class HelloApiTests(TestCase):
         password = "A" * 129
 
         payload = {
-            "email": "user@example.com",
+            "username": "nima",
             "password": password,
             "password_confirmation": password,
         }
@@ -422,7 +424,7 @@ class HelloApiTests(TestCase):
         password = "A" * 128
 
         payload = {
-            "email": "user@example.com",
+            "username": "nima",
             "password": password,
             "password_confirmation": password,
         }
@@ -438,3 +440,30 @@ class HelloApiTests(TestCase):
             response.json()["message"],
             "Validation successful",
         )
+        
+class CustomUserModelTests(TestCase):
+
+    def test_create_user(self):
+        user = User.objects.create_user(
+            username="nima",
+            password="StrongPassword123",
+        )
+
+        self.assertEqual(user.username, "nima")
+        self.assertTrue(user.check_password("StrongPassword123"))
+
+    def test_password_is_hashed(self):
+        user = User.objects.create_user(
+            username="nima",
+            password="StrongPassword123",
+        )
+
+        self.assertNotEqual(user.password, "StrongPassword123")
+
+    def test_check_password_with_invalid_password(self):
+        user = User.objects.create_user(
+            username="nima",
+            password="StrongPassword123",
+        )
+
+        self.assertFalse(user.check_password("WrongPassword123"))
